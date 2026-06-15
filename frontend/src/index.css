@@ -1,0 +1,571 @@
+html {
+    scroll-behavior: smooth;
+    
+}
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #1a1a1a;
+    color: white;
+    margin: 0;
+}
+
+nav {
+    position: absolute;      /* Menempel pada header, bukan pada layar */
+    top: 0;
+    left: 0;
+    width: 100%;             /* Tetap memenuhi lebar layar */
+    padding: 30px 5%;        /* Berikan ruang sedikit lebih luas agar elegan */
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 10;             /* Di atas slider, tapi tetap ikut tergulung */
+    background: transparent; /* Biarkan transparan agar menyatu dengan hero image */
+    box-sizing: border-box;
+}
+
+.logo {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #00ff7f;          /* Hijau neon khas billiard */
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+header {
+    height: 60vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('/static/img/billiard1.jpg');
+    background-size: cover;
+}
+
+header.hero-slider {
+    position: relative;
+    height: 80vh; /* Sesuaikan tinggi agar proporsional */
+    width: 100%;
+    overflow: hidden; /* Memotong konten yang keluar jalur */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #000; /* Warna dasar jika gambar telat load */
+}
+
+.slider-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1; /* Lapisan paling bawah */
+}
+
+.slide {
+    position: absolute; /* WAJIB: Agar semua foto menumpuk di koordinat 0,0 */
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    
+    /* Efek Transisi */
+    opacity: 0; 
+    transition: opacity 1.5s ease-in-out; /* Durasi perpindahan foto */
+}
+
+.slide.active {
+    opacity: 1; /* Hanya yang aktif yang terlihat */
+    z-index: 2; /* Naikkan sedikit z-indexnya saat aktif */
+}
+
+.overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5); /* Hitam transparan */
+    z-index: 3; /* Di atas slide, di bawah teks */
+    pointer-events: none;
+}
+
+.header-content {
+    position: relative;
+    z-index: 4; /* Lapisan paling atas */
+    text-align: center;
+    color: white;
+}
+
+.filter-box {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 20px;
+    border-radius: 50px;
+    backdrop-filter: blur(10px);
+    display: flex;
+    gap: 10px;
+}
+
+.card {
+    background: #2d2d2d;
+    padding: 20px;
+    border-radius: 15px;
+    transition: 0.3s;
+}
+
+.card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 10px 20px rgba(0, 255, 127, 0.3); /* Rainbow atau Green Glow */
+}
+
+input, select, button {
+    padding: 10px 20px;
+    border-radius: 20px;
+    border: none;
+}
+
+button {
+    background: #00ff7f;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.facilities-section {
+    padding: 40px 5% 60px 5%;
+    text-align: center;
+    background-color: #1a1a1a;
+    position: relative;
+    z-index: 5;
+}
+
+.section-title h2 {
+    font-size: 2.5rem;
+    color: #00ff7f; /* Hijau Emerald */
+    margin-top: 0;
+    margin-bottom: 5px;
+}
+
+.section-title p {
+    color: #aaa;
+    margin-bottom: 40px;
+    font-size: 1.1rem;
+}
+
+.facilities-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 30px;
+}
+
+.facility-item {
+    background: #1a1a1a;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    border: 1px solid #333;
+}
+
+.facility-image {
+    position: relative;
+    height: 200px;
+    overflow: hidden;
+}
+
+.facility-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s;
+}
+
+.facility-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 255, 127, 0.85); /* Warna hijau neon saat hover */
+    
+    /* PENGATURAN PUSAT TENGAH (WAJIB) */
+    display: flex;
+    align-items: center;      /* Pusatkan secara vertikal (atas-bawah) */
+    justify-content: center;   /* Pusatkan secara horizontal (kiri-kanan) */
+    text-align: center;        /* Meratakan teks ke tengah jika lebih dari 1 baris */
+    
+    padding: 20px;
+    color: #1a1a1a;
+    font-weight: 700;
+    font-size: 1.1rem;
+    
+    opacity: 0;
+    transition: 0.3s ease;
+    box-sizing: border-box;    /* Mencegah padding mendorong konten ke satu sisi */
+}
+
+.facility-overlay p {
+    margin: 0;                 /* Hapus margin bawaan agar tidak miring */
+    width: 100%;               /* Pastikan paragraf mengambil lebar penuh untuk alignment */
+    max-width: 90%;            /* Beri sedikit ruang napas di pinggir */
+}
+
+.facility-item:hover {
+    transform: translateY(-8px);
+    border-color: #00ffcc; /* Warna aksen neon */
+    box-shadow: 0 10px 25px rgba(0, 255, 204, 0.2);
+}
+
+.facility-item:hover .facility-image img {
+    transform: scale(1.1);
+}
+
+.facility-item:hover .facility-overlay {
+    opacity: 1;
+}
+
+.facility-item h3 {
+    padding: 20px;
+    font-size: 1.2rem;
+    color: white;
+}
+
+.match-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: #00ffcc;
+    color: #000;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: bold;
+    z-index: 2;
+}
+
+.facility-info {
+    text-align: center; 
+    padding: 15px;
+}
+
+.location-wrapper {
+    display: flex;
+    justify-content: center; /* Ini kunci agar dia ke tengah! */
+    align-items: center;
+    gap: 8px; /* Memberikan jarak sedikit antara teks lokasi dan badge KM */
+    margin: 8px 0;
+}
+
+.facility-info h3 {
+    margin: 0 0 10px 0;
+    text-align: center;
+}
+
+.working-hours {
+    text-align: center;
+    color: #bbb;
+    font-size: 0.85rem;
+}
+
+.distance-tag {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    color: #00ffcc;
+}
+
+.btn-maps {
+    width: 100%;
+    padding: 10px;
+    margin-top: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    color: #00ffcc;
+    
+    /* 1. Paksa sudut menjadi KOTAK SEMPURNA (tidak melengkung) */
+    border: none;
+    border-radius: 0; 
+    background-color: transparent;
+    transition: all 0.4s ease-in-out;
+
+    /* 2. Ubah ukuran: 
+       Atas/Bawah = 95% (Hanya putus 5%)
+       Kiri/Kanan = 80% (Hanya putus 20%) */
+    background: 
+        linear-gradient(#00ffcc, #00ffcc) top center / 95% 1px no-repeat,
+        linear-gradient(#00ffcc, #00ffcc) bottom center / 95% 1px no-repeat,
+        linear-gradient(#00ffcc, #00ffcc) left center / 1px 80% no-repeat,
+        linear-gradient(#00ffcc, #00ffcc) right center / 1px 80% no-repeat;
+}
+
+.facility-item:hover .btn-maps {
+    background-size: 100% 1px, 100% 1px, 1px 100%, 1px 100%;
+    background-color: rgba(0, 255, 204, 0.05); 
+    box-shadow: inset 0 0 15px rgba(0, 255, 204, 0.2);
+}
+
+.btn-maps:hover {
+    background-color: rgba(0, 255, 204, 0.2);
+    color: #fff;
+    text-shadow: 0 0 5px #00ffcc;
+}
+
+/* Responsivitas untuk Mobile */
+@media (max-width: 600px) {
+    .section-title h2 {
+        font-size: 1.8rem;
+    }
+}
+
+#map {
+    height: 450px;
+    margin-bottom: 30px;
+    border: 3px solid #00ff7f; /* Beri border hijau neon agar senada */
+    box-shadow: 0 0 20px rgba(0, 255, 127, 0.2);
+    z-index: 1 !important; /* Pastikan di bawah navbar tapi di atas slider background */
+}
+
+/* Pastikan leaflet container tidak merusak layout */
+.leaflet-container {
+    width: 100%;
+    height: 100%;
+}
+
+.main-footer {
+    background-color: #111; /* Lebih gelap dari body */
+    color: #ccc;
+    padding: 60px 5% 20px;
+    margin-top: 50px;
+    border-top: 1px solid #333;
+}
+
+.footer-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 40px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.footer-section h4 {
+    color: #00ff7f;
+    margin-bottom: 20px;
+    font-size: 1.2rem;
+}
+
+.footer-logo {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: white;
+    margin-bottom: 15px;
+}
+
+.footer-logo span {
+    color: #00ff7f;
+}
+
+.footer-section p {
+    line-height: 1.6;
+    font-size: 0.9rem;
+}
+
+.footer-section ul {
+    list-style: none;
+    padding: 0;
+}
+
+.footer-section ul li {
+    margin-bottom: 10px;
+}
+
+.footer-section ul li a {
+    color: #aaa;
+    text-decoration: none;
+    transition: 0.3s;
+}
+
+.footer-section ul li a:hover {
+    color: #00ff7f;
+    padding-left: 5px;
+}
+
+.social-icons {
+    margin-top: 15px;
+    display: flex;
+    gap: 15px;
+}
+
+.social-icons a {
+    color: #1a1a1a;
+    background: #00ff7f;
+    width: 35px;
+    height: 35px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-weight: bold;
+    font-size: 0.8rem;
+    transition: 0.3s;
+}
+
+.social-icons a:hover {
+    transform: scale(1.2);
+    box-shadow: 0 0 15px rgba(0, 255, 127, 0.5);
+}
+
+.footer-bottom {
+    text-align: center;
+    margin-top: 50px;
+    padding-top: 20px;
+    border-top: 1px solid #222;
+    font-size: 0.8rem;
+    color: #666;
+}
+
+/* Khusus perbaikan tampilan di HP agar tidak kaku */
+@media (max-width: 768px) {
+    .filter-box {
+        flex-direction: column; /* Susun ke bawah agar tidak gepeng */
+        border-radius: 20px;    /* Bulatnya dikurangi dikit agar proporsional di layar kecil */
+        gap: 10px;
+        padding: 15px;
+    }
+
+    .filter-box input, 
+    .filter-box select, 
+    .filter-box button {
+        width: 100%;            /* Lebar penuh agar mudah ditekan jempol */
+        height: 45px;           /* Tinggi yang pas untuk area sentuh */
+        margin-bottom: 5px;
+        box-sizing: border-box; /* Pastikan padding tidak merusak lebar */
+    }
+
+    .header-content h1 {
+        font-size: 1.6rem;      /* Perkecil tulisan judul agar tidak memenuhi layar HP */
+        white-space: normal;    /* Biarkan teks turun ke baris baru jika di HP */
+    }
+}
+
+/* =========================================
+   TAMBAHAN EFEK ANIMASI & INTERAKTIF
+   ========================================= */
+
+/* 1. Transisi Halus Secara Global */
+* {
+  transition: all 0.3s ease-in-out;
+}
+
+/* 2. Efek Glow pada Input Filter saat di-klik (Focus) */
+.filter-box input:focus,
+.filter-box select:focus {
+  outline: none;
+  border: 1px solid #4A90E2 !important;
+  box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.2);
+  transform: translateY(-1px);
+}
+
+/* 3. Efek Hover pada Tombol Cari */
+.filter-box button:hover {
+  background: #357ABD !important; /* Warna biru lebih gelap */
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(74, 144, 226, 0.4);
+}
+
+/* 4. Efek Interaktif pada Kartu Rekomendasi (Result Card) */
+.result-card {
+  /* Pastikan kartu punya posisi relatif untuk animasi */
+  position: relative;
+  overflow: hidden;
+}
+
+.result-card:hover {
+  transform: translateY(-8px) scale(1.01); /* Kartu terangkat */
+  box-shadow: 0 12px 30px rgba(0,0,0,0.12) !important; /* Bayangan menebal */
+  border-color: rgba(74, 144, 226, 0.4) !important; /* Border kebiruan */
+}
+
+/* 5. Teks Judul di Kartu berubah warna saat di-hover */
+.result-card:hover h3 {
+  color: #4A90E2;
+}
+
+/* 6. Efek Hover pada Tombol Ulasan di dalam kartu */
+.result-card button:hover {
+  background: #357ABD !important;
+  box-shadow: 0 4px 8px rgba(74, 144, 226, 0.3);
+}
+
+/* =========================================
+   PENYESUAIAN EFEK INTERAKTIF RESULT CARD
+   ========================================= */
+
+/* Efek angkat dan bayangan pada kartu */
+.result-card-interactive {
+  transition: all 0.3s ease-in-out;
+  cursor: pointer;
+  border: 1px solid transparent; /* Persiapan untuk border biru saat hover */
+}
+
+.result-card-interactive:hover {
+  transform: translateY(-8px) scale(1.01);
+  box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+  border-color: rgba(74, 144, 226, 0.4);
+}
+
+/* Judul menjadi biru saat kartu di-hover */
+.result-card-interactive:hover h3 {
+  color: #4A90E2;
+}
+
+/* Pembungkus tombol aksi */
+.action-buttons-wrapper {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 15px;
+}
+
+/* Tombol Ulasan Bersih (Clean Code CSS) */
+.btn-review {
+  background: #4A90E2;
+  color: white;
+  border: none;
+  padding: 8px 15px;
+  border-radius: 5px;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.2s ease-in-out;
+}
+
+.btn-review:hover {
+  background: #357ABD; /* Warna biru gelap tanpa inline style */
+  box-shadow: 0 4px 8px rgba(74, 144, 226, 0.3);
+  transform: translateY(-1px);
+}
+
+/* Tombol Maps (Memastikan gaya bawaan Anda rapi) */
+.btn-maps {
+  margin: 0;
+  transition: all 0.2s ease-in-out;
+}
+
+.btn-maps:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+/* Memberikan transisi dasar agar pergerakan tidak kaku/mendadak */
+.facility-item {
+  transition: all 0.3s ease-in-out !important;
+  border: 1px solid transparent; /* Persiapan untuk warna saat di-hover */
+}
+
+/* Efek saat kursor diarahkan ke kartu (Hover) */
+.facility-item:hover {
+  transform: translateY(-10px) !important; /* Mengangkat kartu 10 pixel ke atas */
+  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15) !important; /* Bayangan melebar dan menebal */
+  border-color: rgba(74, 144, 226, 0.4) !important; /* Opsional: memberikan glow garis biru */
+}
